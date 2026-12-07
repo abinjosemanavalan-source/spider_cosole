@@ -66,15 +66,28 @@
             width: 100%;
             flex: 0 0 auto;
             display: flex;
-            align-items: center;
+            align-items: stretch;
             justify-content: space-between;
-            gap: 6px;
+            gap: 10px;
             padding: 8px 4px 2px 4px;
         }
         .ctrl-group {
             display: flex;
             align-items: center;
             gap: 6px;
+        }
+        .ctrl-dpad {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            align-items: stretch;
+        }
+        .ctrl-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 6px;
+            min-width: 168px;
         }
         .arcade-btn {
             font-family: "Courier New", Courier, monospace;
@@ -85,28 +98,52 @@
             background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
             border: 2px solid #090d14;
             border-radius: 8px;
-            padding: 10px 12px;
+            padding: 8px 10px;
             min-width: 46px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            line-height: 1.1;
             text-align: center;
             box-shadow: inset 0 2px 0 rgba(255,255,255,0.22), 0 3px 0 #090d14;
             cursor: pointer;
             touch-action: manipulation;
             transition: transform 0.05s ease;
         }
+        .arcade-btn .btn-sub {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            opacity: 0.82;
+        }
         .arcade-btn:active, .arcade-btn.pressed {
             transform: translateY(2px);
             box-shadow: inset 0 2px 0 rgba(255,255,255,0.12), 0 1px 0 #090d14;
             filter: brightness(1.18);
         }
+        .btn-dir {
+            min-width: 58px;
+            min-height: 76px;
+            font-size: 18px;
+        }
         .btn-jump {
+            grid-column: 1 / -1;
+            min-height: 46px;
             background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
         }
         .btn-swing {
+            min-height: 42px;
             background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
         }
         .btn-web {
+            min-height: 42px;
             background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
             color: #090d14;
+        }
+        .btn-web .btn-sub {
+            opacity: 0.78;
         }
         #top-mini-bar {
             width: 100%;
@@ -134,12 +171,19 @@
         }
 
         /* ---- Screen fit: phone and laptop ---- */
-        #game-shell { height: 100vh; height: 100dvh; max-height: none; max-width: calc((100dvh - 120px) * 0.625 + 22px); min-width: min(100vw, 360px);
+        #game-shell { height: 100vh; height: 100dvh; max-height: none; max-width: calc((100dvh - 140px) * 0.625 + 22px); min-width: min(100vw, 360px);
             padding-bottom: max(6px, env(safe-area-inset-bottom)); }
         canvas { touch-action: none; }
-        .arcade-btn { touch-action: none; min-height: 56px; min-width: 52px; -webkit-tap-highlight-color: transparent; }
-        #key-help { display: none; color: #94a3b8; font-size: 12px; font-weight: bold; text-align: center; padding: 8px 4px 2px; line-height: 1.6; }
-        @media (max-width: 359px) { .arcade-btn { min-width: 44px; padding: 10px 5px; font-size: 11px; } .ctrl-group { gap: 4px; } #status-label { display: none; } }
+        .arcade-btn { touch-action: none; -webkit-tap-highlight-color: transparent; }
+        #key-help { display: none; color: #94a3b8; font-size: 11px; font-weight: bold; text-align: center; padding: 8px 4px 2px; line-height: 1.7; }
+        .key-badge { display: inline-block; background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; font-size: 10px; margin: 0 2px; }
+        @media (max-width: 359px) {
+            .arcade-btn { padding: 6px 6px; font-size: 11px; }
+            .btn-dir { min-width: 48px; min-height: 68px; font-size: 16px; }
+            .ctrl-actions { min-width: 144px; gap: 4px; }
+            .ctrl-dpad { gap: 4px; }
+            #status-label { display: none; }
+        }
         @media (hover: hover) and (pointer: fine) {
             #controls-bar { display: none; }
             #key-help { display: block; }
@@ -151,9 +195,9 @@
             #top-mini-bar { grid-column: 1 / 4; grid-row: 1; }
             #canvas-wrap { grid-column: 2; grid-row: 2; height: 100%; width: auto; aspect-ratio: 400 / 640; }
             #controls-bar { display: contents; }
-            .ctrl-group { grid-row: 2; align-self: end; padding-bottom: 8px; flex-wrap: wrap; }
-            .ctrl-group:first-child { grid-column: 1; justify-self: start; }
-            .ctrl-group:last-child { grid-column: 3; justify-self: end; justify-content: flex-end; }
+            .ctrl-group { grid-row: 2; align-self: end; padding-bottom: 8px; }
+            .ctrl-dpad { grid-column: 1; justify-self: start; }
+            .ctrl-actions { grid-column: 3; justify-self: end; min-width: 156px; }
         }
     </style>
 </head>
@@ -169,16 +213,36 @@
         <div id="canvas-wrap">
             <canvas id="gameCanvas" width="400" height="640"></canvas>
         </div>
-        <div id="key-help">MOVE: ← → &nbsp; JUMP: SPACE &nbsp; SWING: hold SHIFT &nbsp; WEB: J</div>
+        <div id="key-help">
+            <span class="key-badge">←</span><span class="key-badge">→</span> MOVE &nbsp;
+            <span class="key-badge">SPACE</span> JUMP &nbsp;
+            <span class="key-badge">SHIFT</span> SWING (HOLD) &nbsp;
+            <span class="key-badge">J</span> WEB
+        </div>
         <div id="controls-bar">
-            <div class="ctrl-group">
-                <button id="btn-left" class="arcade-btn" aria-label="Move Left">◀</button>
-                <button id="btn-right" class="arcade-btn" aria-label="Move Right">▶</button>
+            <div class="ctrl-group ctrl-dpad">
+                <button id="btn-left" class="arcade-btn btn-dir" aria-label="Move Left">
+                    <span>◀</span>
+                    <span class="btn-sub">LEFT</span>
+                </button>
+                <button id="btn-right" class="arcade-btn btn-dir" aria-label="Move Right">
+                    <span>▶</span>
+                    <span class="btn-sub">RIGHT</span>
+                </button>
             </div>
-            <div class="ctrl-group">
-                <button id="btn-jump" class="arcade-btn btn-jump">JUMP</button>
-                <button id="btn-swing" class="arcade-btn btn-swing">SWING</button>
-                <button id="btn-web" class="arcade-btn btn-web">WEB</button>
+            <div class="ctrl-group ctrl-actions">
+                <button id="btn-web" class="arcade-btn btn-web" aria-label="Shoot Web">
+                    <span>WEB</span>
+                    <span class="btn-sub">SHOOT</span>
+                </button>
+                <button id="btn-swing" class="arcade-btn btn-swing" aria-label="Web Swing (Hold)">
+                    <span>SWING</span>
+                    <span class="btn-sub">HOLD</span>
+                </button>
+                <button id="btn-jump" class="arcade-btn btn-jump" aria-label="Jump">
+                    <span>▲ JUMP</span>
+                    <span class="btn-sub">TAP</span>
+                </button>
             </div>
         </div>
     </div>
