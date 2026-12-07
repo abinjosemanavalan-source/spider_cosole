@@ -394,11 +394,11 @@
     ];
 
     // -------------------------------------------------------------------------
-    // 2. 4 CITY STAGES (QUEENS DAY, BROOKLYN SUNSET, MANHATTAN NIGHT, OSCORP)
+    // 2. 6 CITY LEVELS / ENVIRONMENTS
     // -------------------------------------------------------------------------
     const LOCATIONS = [
         {
-            stageTitle: 'STAGE 1: QUEENS ROOFTOPS',
+            stageTitle: 'LEVEL 1: QUEENS ROOFTOPS',
             name: 'QUEENS, NY [DAY]',
             shortName: 'QUEENS, NY',
             pinX: 182,
@@ -410,11 +410,19 @@
             midCity: '#4f99b8',
             midWin: '#68b4d4',
             sunColor: 'rgba(255, 255, 235, 0.55)',
+            stars: false,
             rain: false,
-            lightning: false
+            lightning: false,
+            bldgWall: '#9a3b1e',
+            bldgMortar: '#6e2510',
+            bldgLedgeDark: '#d97724',
+            bldgLedgeLight: '#f59e0b',
+            bldgLedgeInner: '#7c2d12',
+            bldgWinBg: '#3b180c',
+            bldgWinFrame: '#7c2d12'
         },
         {
-            stageTitle: 'STAGE 2: BROOKLYN SUNSET',
+            stageTitle: 'LEVEL 2: BROOKLYN SUNSET',
             name: 'BROOKLYN [SUNSET]',
             shortName: 'BROOKLYN, NY',
             pinX: 192,
@@ -426,11 +434,19 @@
             midCity: '#7c2d12',
             midWin: '#fed7aa',
             sunColor: 'rgba(255, 237, 160, 0.75)',
+            stars: false,
             rain: false,
-            lightning: false
+            lightning: false,
+            bldgWall: '#7c2d12',
+            bldgMortar: '#451a03',
+            bldgLedgeDark: '#ea580c',
+            bldgLedgeLight: '#fdba74',
+            bldgLedgeInner: '#7c2d12',
+            bldgWinBg: '#431407',
+            bldgWinFrame: '#9a3412'
         },
         {
-            stageTitle: 'STAGE 3: MANHATTAN NIGHT',
+            stageTitle: 'LEVEL 3: MANHATTAN NIGHT',
             name: 'MANHATTAN [NIGHT]',
             shortName: 'MANHATTAN',
             pinX: 176,
@@ -442,11 +458,19 @@
             midCity: '#0d1933',
             midWin: '#fde047',
             sunColor: 'rgba(248, 250, 252, 0.85)',
+            stars: true,
             rain: false,
-            lightning: false
+            lightning: false,
+            bldgWall: '#2b344d',
+            bldgMortar: '#171e30',
+            bldgLedgeDark: '#475569',
+            bldgLedgeLight: '#94a3b8',
+            bldgLedgeInner: '#1e293b',
+            bldgWinBg: '#ca8a04',
+            bldgWinFrame: '#1e293b'
         },
         {
-            stageTitle: 'STAGE 4: OSCORP STORM',
+            stageTitle: 'LEVEL 4: OSCORP STORM',
             name: 'OSCORP [STORM]',
             shortName: 'OSCORP TOWER',
             pinX: 205,
@@ -458,8 +482,64 @@
             midCity: '#141e2e',
             midWin: '#4ade80',
             sunColor: 'rgba(148, 163, 184, 0.35)',
+            stars: false,
             rain: true,
-            lightning: true
+            lightning: true,
+            bldgWall: '#334155',
+            bldgMortar: '#1e293b',
+            bldgLedgeDark: '#16a34a',
+            bldgLedgeLight: '#4ade80',
+            bldgLedgeInner: '#14532d',
+            bldgWinBg: '#14532d',
+            bldgWinFrame: '#22c55e'
+        },
+        {
+            stageTitle: 'LEVEL 5: NUEVA YORK 2099',
+            name: 'NUEVA YORK [2099]',
+            shortName: 'NUEVA YORK',
+            pinX: 168,
+            pinY: 282,
+            skyTop: '#1a0b2e',
+            skyMid: '#3b0764',
+            skyBot: '#701a75',
+            farCity: '#2e1065',
+            midCity: '#1e1b4b',
+            midWin: '#22d3ee',
+            sunColor: 'rgba(244, 114, 182, 0.75)',
+            stars: true,
+            rain: false,
+            lightning: false,
+            bldgWall: '#1e1b4b',
+            bldgMortar: '#0f172a',
+            bldgLedgeDark: '#0891b2',
+            bldgLedgeLight: '#22d3ee',
+            bldgLedgeInner: '#164e63',
+            bldgWinBg: '#083344',
+            bldgWinFrame: '#06b6d4'
+        },
+        {
+            stageTitle: 'LEVEL 6: SYMBIOTE ECLIPSE',
+            name: 'ECLIPSE [CRIMSON]',
+            shortName: 'ECLIPSE ZONE',
+            pinX: 210,
+            pinY: 262,
+            skyTop: '#19040a',
+            skyMid: '#450a0a',
+            skyBot: '#7f1d1d',
+            farCity: '#3f0713',
+            midCity: '#24050b',
+            midWin: '#f87171',
+            sunColor: 'rgba(239, 68, 68, 0.85)',
+            stars: true,
+            rain: true,
+            lightning: true,
+            bldgWall: '#1f1218',
+            bldgMortar: '#0c0609',
+            bldgLedgeDark: '#b91c1c',
+            bldgLedgeLight: '#ef4444',
+            bldgLedgeInner: '#450a0a',
+            bldgWinBg: '#450a0a',
+            bldgWinFrame: '#991b1b'
         }
     ];
 
@@ -843,6 +923,7 @@
     let rooftopsCleared = 0;
     let goldenSpiders = 0;
     let stageNumber = 1;
+    let nextStageRooftops = 6;
     let nextBossScore = 1000;
     let bossCount = 0;
     let screenShake = 0;
@@ -955,9 +1036,11 @@
 
     function advanceStage() {
         stageNumber++;
+        nextStageRooftops = rooftopsCleared + 6;
         selectedLocIdx = (selectedLocIdx + 1) % LOCATIONS.length;
         const loc = activeLoc();
-        announceStage('STAGE ' + stageNumber + ': ' + loc.shortName);
+        announceStage('LEVEL ' + stageNumber + ': ' + loc.shortName);
+        audio.ui();
     }
 
     function spawnBoss() {
@@ -1066,6 +1149,7 @@
         rooftopsCleared = 0;
         goldenSpiders = 0;
         stageNumber = 1;
+        nextStageRooftops = 6;
         nextBossScore = 1000;
         bossCount = 0;
         boss = null;
@@ -1351,6 +1435,9 @@
                     rooftopsCleared++;
                     score += 100;
                     addPopup(player.x, player.y - 12, '+100 ROOFTOP', '#fde047');
+                    if (rooftopsCleared >= nextStageRooftops) {
+                        advanceStage();
+                    }
                 }
             } else if (player.y + player.h > b.y + 12) {
                 if (prevX + player.w - 5 <= b.x) { player.x = b.x - player.w + 5; player.vx = 0; player.isSwinging = false; }
@@ -2052,13 +2139,13 @@
     // -------------------------------------------------------------------------
     // 10. RENDERING: 8-BIT GAMEPLAY WORLD, BUILDINGS, BOSSES & DAVEXP HUD
     // -------------------------------------------------------------------------
-    function drawBrickBuilding(b, screenX) {
-        // Main terracotta red-brick facade
-        ctx.fillStyle = '#9a3b1e';
+    function drawBrickBuilding(b, screenX, loc) {
+        // Main themed building facade
+        ctx.fillStyle = loc.bldgWall;
         ctx.fillRect(screenX, b.y, b.w, b.h);
 
         // Mortar horizontal & vertical brick pattern
-        ctx.fillStyle = '#6e2510';
+        ctx.fillStyle = loc.bldgMortar;
         for (let py = b.y + 20; py < H; py += 12) {
             ctx.fillRect(screenX, py, b.w, 2);
             const offset = ((py / 12) % 2) * 12;
@@ -2067,20 +2154,20 @@
             }
         }
 
-        // Golden-orange cornice ledge at rooftop top (matching videoframe_15126.jpg)
+        // Themed cornice ledge at rooftop top
         ctx.fillStyle = '#090d14';
         ctx.fillRect(screenX, b.y, b.w, 18);
-        ctx.fillStyle = '#d97724';
+        ctx.fillStyle = loc.bldgLedgeDark;
         ctx.fillRect(screenX + 2, b.y + 2, b.w - 4, 14);
-        ctx.fillStyle = '#f59e0b';
+        ctx.fillStyle = loc.bldgLedgeLight;
         for (let cx = screenX + 8; cx < screenX + b.w - 14; cx += 22) {
             ctx.fillRect(cx, b.y + 5, 14, 8);
-            ctx.fillStyle = '#7c2d12';
+            ctx.fillStyle = loc.bldgLedgeInner;
             ctx.fillRect(cx + 3, b.y + 8, 8, 5);
-            ctx.fillStyle = '#f59e0b';
+            ctx.fillStyle = loc.bldgLedgeLight;
         }
 
-        // Recessed dark apartment windows
+        // Recessed apartment windows
         const cols = Math.max(2, Math.floor((b.w - 28) / 48));
         for (let row = 0; row < 4; row++) {
             const wy = b.y + 30 + row * 74;
@@ -2089,10 +2176,10 @@
                 const wx = screenX + 18 + col * 48;
                 ctx.fillStyle = '#090d14';
                 ctx.fillRect(wx, wy, 30, 52);
-                ctx.fillStyle = '#3b180c';
+                ctx.fillStyle = loc.bldgWinBg;
                 ctx.fillRect(wx + 3, wy + 3, 24, 46);
                 // Window mullions
-                ctx.fillStyle = '#7c2d12';
+                ctx.fillStyle = loc.bldgWinFrame;
                 ctx.fillRect(wx + 14, wy + 3, 2, 46);
                 ctx.fillRect(wx + 3, wy + 24, 24, 2);
             }
@@ -2126,6 +2213,16 @@
         ctx.beginPath();
         ctx.arc(92, 165, 26, 0, Math.PI * 2);
         ctx.fill();
+
+        // Twinkling Stars for Night / Cyber / Eclipse Levels
+        if (loc.stars) {
+            for (const st of stars) {
+                if (st.y > H * 0.65) continue;
+                const alpha = 0.35 + Math.abs(Math.sin(frame * 0.05 + st.twinkle)) * 0.65;
+                ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+                ctx.fillRect(st.x, st.y, st.size, st.size);
+            }
+        }
 
         // 2. Parallax Far Skyline
         ctx.fillStyle = loc.farCity;
@@ -2167,9 +2264,9 @@
             }
         }
 
-        // 5. Red-Brick Rooftop Buildings
+        // 5. Themed Rooftop Buildings
         for (const b of buildings) {
-            drawBrickBuilding(b, Math.round(b.x - cameraX));
+            drawBrickBuilding(b, Math.round(b.x - cameraX), loc);
         }
 
         // 6. Pickups (Golden Spiders, Spider-Tokens & Web-Cartridges)
@@ -2342,12 +2439,12 @@
         ctx.fillStyle = '#ffbe1a';
         ctx.fillText('SPIDER-MAN', 56, 48);
 
-        // Score, Golden Spiders & Stage Sub-Bar
+        // Score, Level & Golden Spiders Sub-Bar
         ctx.font = 'bold 11px "Courier New", monospace';
         ctx.fillStyle = '#090d14';
-        ctx.fillText('SCORE:' + String(score).padStart(5, '0') + '  GOLD:' + goldenSpiders, 17, 68);
+        ctx.fillText('SCORE:' + String(score).padStart(5, '0') + '  LV:' + stageNumber + '  GOLD:' + goldenSpiders, 17, 68);
         ctx.fillStyle = '#ffffff';
-        ctx.fillText('SCORE:' + String(score).padStart(5, '0') + '  GOLD:' + goldenSpiders, 16, 67);
+        ctx.fillText('SCORE:' + String(score).padStart(5, '0') + '  LV:' + stageNumber + '  GOLD:' + goldenSpiders, 16, 67);
 
         // Top-Right Stylized Spider-Mask + "x3" Lives Counter
         drawPixelMatrix(HUD_LIVES_MASK, 304, 22, 2, BASE_PALETTE, false);
